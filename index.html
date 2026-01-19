@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IG Checking...</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Quicksand:wght@300..700&display=swap');
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      padding: 24px;
+      max-width: 700px;
+      margin: auto;
+    }
+
+    h1 {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      margin-bottom: 28px;
+      text-align: center;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    .upload-box {
+      background: #020617;
+      padding: 18px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      border: 1px solid #1e293b;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    /* ===== CUSTOM FILE INPUT ===== */
+    .file-upload {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .file-upload input[type="file"] {
+      display: none;
+    }
+
+    .file-label {
+      padding: 12px 18px;
+      background: rgba(255,255,255,0.08);
+      border: 1px dashed #334155;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .file-label:hover {
+      background: rgba(255,255,255,0.16);
+    }
+
+    .file-name {
+      font-size: 13px;
+      color: #94a3b8;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      margin-top: 18px;
+      cursor: pointer;
+      background: #2563eb;
+      border: none;
+      border-radius: 14px;
+      color: white;
+      font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      font-size: 16px;
+    }
+
+    button:disabled {
+      background: #475569;
+      cursor: not-allowed;
+    }
+
+    ul {
+      margin-top: 28px;
+      background: #020617;
+      padding: 0;
+      border-radius: 16px;
+      border: 1px solid #1e293b;
+      max-height: 420px;
+      overflow-y: auto;
+      list-style: none;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid #1e293b;
+      gap: 12px;
+      font-size: 15px;
+    }
+
+    li:last-child {
+      border-bottom: none;
+    }
+
+    .cek-akun {
+      text-decoration: none;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #e5e7eb;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(8px);
+      border: 1px solid #94a3b8;
+      border-radius: 999px;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .cek-akun:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    /* ===== MOBILE ===== */
+    @media (max-width: 480px) {
+      body {
+        padding: 18px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .file-upload {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .file-label {
+        text-align: center;
+      }
+
+      .file-name {
+        text-align: center;
+      }
+
+      li {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .cek-akun {
+        width: 100%;
+        text-align: center;
+        padding: 12px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>INSTAGRAM FOLLOW CHECKER</h1>
+
+<div class="upload-box">
+  <label>Upload Followers JSON</label>
+  <div class="file-upload">
+    <label for="followersFile" class="file-label">Pilih File</label>
+    <span class="file-name" id="followersName">Belum ada file</span>
+    <input type="file" id="followersFile" accept=".json" />
+  </div>
+</div>
+
+<div class="upload-box">
+  <label>Upload Following JSON</label>
+  <div class="file-upload">
+    <label for="followingFile" class="file-label">Pilih File</label>
+    <span class="file-name" id="followingName">Belum ada file</span>
+    <input type="file" id="followingFile" accept=".json" />
+  </div>
+</div>
+
+<button id="checkBtn" disabled>Cek Data</button>
+
+<ul id="result"></ul>
+
+<script>
+  let followersData = null;
+  let followingData = null;
+
+  const followersInput = document.getElementById("followersFile");
+  const followingInput = document.getElementById("followingFile");
+  const followersName = document.getElementById("followersName");
+  const followingName = document.getElementById("followingName");
+  const checkBtn = document.getElementById("checkBtn");
+  const resultEl = document.getElementById("result");
+
+  function readJSON(file, callback) {
+    const reader = new FileReader();
+    reader.onload = e => callback(JSON.parse(e.target.result));
+    reader.readAsText(file);
+  }
+
+  followersInput.addEventListener("change", () => {
+    followersName.textContent = followersInput.files[0]?.name || "Belum ada file";
+    readJSON(followersInput.files[0], data => {
+      followersData = extractFollowers(data);
+      toggleButton();
+    });
+  });
+
+  followingInput.addEventListener("change", () => {
+    followingName.textContent = followingInput.files[0]?.name || "Belum ada file";
+    readJSON(followingInput.files[0], data => {
+      followingData = extractFollowing(data);
+      toggleButton();
+    });
+  });
+
+  function toggleButton() {
+    checkBtn.disabled = !(followersData && followingData);
+  }
+
+  function extractFollowers(json) {
+    return json.map(item => item.string_list_data[0].value);
+  }
+
+  function extractFollowing(json) {
+    return json.relationships_following.map(item => item.title);
+  }
+
+  checkBtn.addEventListener("click", () => {
+    resultEl.innerHTML = "";
+
+    const followersSet = new Set(followersData);
+    const notFollowBack = followingData.filter(u => !followersSet.has(u));
+
+    if (notFollowBack.length === 0) {
+      resultEl.innerHTML = "<li>Semua following follow back 🎉</li>";
+      return;
+    }
+
+    notFollowBack.forEach(username => {
+      const li = document.createElement("li");
+
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = username;
+
+      const link = document.createElement("a");
+      link.href = `https://www.instagram.com/${username}`;
+      link.target = "_blank";
+      link.className = "cek-akun";
+      link.textContent = "CEK AKUN";
+
+      li.appendChild(nameSpan);
+      li.appendChild(link);
+      resultEl.appendChild(li);
+    });
+  });
+</script>
+
+</body>
+</html>
