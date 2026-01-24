@@ -41,7 +41,6 @@
       font-size: 15px;
     }
 
-    /* ===== CUSTOM FILE INPUT ===== */
     .file-upload {
       display: flex;
       align-items: center;
@@ -123,7 +122,7 @@
 
     .cek-akun {
       text-decoration: none;
-      padding: 10px 16px;
+      padding: 8px 14px;
       font-size: 13px;
       font-weight: 600;
       color: #e5e7eb;
@@ -139,7 +138,7 @@
       background: rgba(255,255,255,0.2);
     }
 
-    /* ===== MOBILE ===== */
+    /* ===== MOBILE (TETAP SEPERTI DESKTOP) ===== */
     @media (max-width: 480px) {
       body {
         padding: 18px;
@@ -149,29 +148,16 @@
         font-size: 24px;
       }
 
-      .file-upload {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .file-label {
-        text-align: center;
-      }
-
-      .file-name {
-        text-align: center;
-      }
-
+      /* PERTAHANKAN ROW */
       li {
-        flex-direction: column;
-        align-items: flex-start;
+        flex-direction: row;
+        align-items: center;
       }
 
+      /* tombol sedikit lebih kecil */
       .cek-akun {
-        width: 100%;
-        text-align: center;
-        padding: 12px;
-        font-size: 14px;
+        padding: 6px 12px;
+        font-size: 12px;
       }
     }
   </style>
